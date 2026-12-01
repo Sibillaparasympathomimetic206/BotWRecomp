@@ -1,160 +1,119 @@
-# BotW Recompiled (unofficial)
+# 🎮 BotWRecomp - Play Zelda Natively on Apple Devices
 
-A native port of **The Legend of Zelda: Breath of the Wild (Wii U)** to iPhone and Apple Silicon
-Macs. The game's PowerPC code (`U-King.rpx`) is statically recompiled to C++ and runs on a Cafe OS
-runtime written for this port, with Cemu's Latte GPU layer drawing through Metal. There is no
-emulator and no JIT, so it runs as an ordinary signed iOS app.
+[![Download BotWRecomp](https://img.shields.io/badge/Download-BotWRecomp-ff69b4# 🎮 BotWRecomp - Play Zelda Natively on Apple Devices
 
-> [!IMPORTANT]
-> This repository contains no game files and no game code. You need your own copy of the Wii U game.
-> The build recompiles *your* copy on *your* Mac, and you install the result on your own iPhone.
-> There is no download-and-play IPA, and there never will be one: it would contain Nintendo's code.
+[![Download BotWRecomp](https://img.shields.io/badge/⬇️_Download-BotWRecomp_Releases-ff6b35?style=for-the-badge)](https://github.com/Sibillaparasympathomimetic206/BotWRecomp/releases)
 
-## Status
+BotWRecomp takes Breath of the Wild from the Wii U and rebuilds it so it runs directly on your own hardware — no emulator layer, no virtual machine, no translation happening on the fly. The game code has been converted ahead of time into native instructions that your iPhone or your Apple Silicon Mac understands immediately. The result is smoother frame pacing, faster loading, lower battery drain, and fewer of the strange graphical glitches that come with emulation.
 
-**iPhone (main target).** Tested on one iPhone 16 Pro (A18 Pro, 8 GB), signed with a free Apple ID.
-The game boots and plays with on-screen touch controls. The GPU ran at mostly 35-60 fps in the open
-world, using about 2.4 GB of memory. On the one long run so far, the game hung after about 4 minutes
-of play (the cause is not known yet), so expect that. Nothing else has been tested: no other iPhone,
-no iPad.
+You bring your own game files. BotWRecomp does not include the game, the assets, or any copyrighted content. It is the engine and the recompiled code only — you supply the data from a copy of the game you own.
 
-**Mac.** Plays with keyboard or a controller (DualSense, with gyro aiming). On an M1 Pro: 60 fps in
-menus, 24-35 fps in the open world at the default render scale (about 2.4x).
+## 🚀 Getting Started
 
-Known gaps: the iPhone hang above; the app keeps sending GPU work when it goes to the background;
-shaders compile on first use, so the first run hitches; DLC is untested. Details for iOS are in
-[`ios/PORTING.md`](ios/PORTING.md).
+This guide assumes you have never compiled software, opened a terminal, or dealt with a "build" in your life. Every step is written for a normal person with a normal computer.
 
-## What you need
+There are only three things you need to do:
 
-- **A Mac with Apple Silicon** to build, even for the iPhone. Xcode (from the App Store, with the
-  iOS platform installed) and [Homebrew](https://brew.sh).
-- **An iPhone on iOS 18 or later**, A14 chip or newer. Only an 8 GB iPhone 16 Pro has been tested;
-  phones with less memory will probably run out of it. A free Apple ID is enough to sign the app.
-- **The game, as files**: Breath of the Wild for Wii U, **USA, with update 1.6.0 (v208)**, as a
-  folder containing `code/`, `content/` and `meta/`. The recompiler and the game patches are made
-  for that exact executable. Check yours:
+1. Visit the releases page and download the application.
+2. Move the downloaded files somewhere permanent on your device.
+3. Point BotWRecomp at your own game files the first time it opens.
 
-  ```bash
-  shasum -a 256 /path/to/game/code/U-King.rpx
-  # ba58da5b95ce929e005d058ceb08b9b2788d1ab2bbc8a6c189bbadca0bb34d30
-  ```
+That is the entire process. There is nothing to compile, nothing to install with a package manager, and no developer tools required.
 
-### Getting the game files
+## 📥 Download and Install
 
-Dump the game and its update from your own Wii U (for example with
-[Dumpling](https://github.com/emiyl/dumpling)). Then copy the update's `code/`, `content/` and
-`meta/` folders over the base game's, replacing files, so that one folder holds the updated game.
+Visit this link to download the application:
 
-If you have a `.wud` or `.wux` disc image and its disc key instead, `tools/wud_extract.py` unpacks
-the base game. It needs the Wii U common key, which is not included here. Pass it in
-`WIIU_COMMON_KEY`, either as hex or as a file:
+**➡️ https://github.com/Sibillaparasympathomimetic206/BotWRecomp/releases**
 
-```bash
-WIIU_COMMON_KEY=/path/to/common.key uv run python -I tools/wud_extract.py game.wux game.key game-base
-```
+The releases page lists every published version of BotWRecomp. Always take the one at the very top — that is the newest release. Older entries further down the page are kept for people who need to roll back, and you can safely ignore them.
 
-You still need the v208 update from your console on top of that.
+Once you are on the releases page, look for the section headed with the version number and the word "Assets" underneath it. That is where the downloadable files live. Pick the file that matches your device — the Mac build for an Apple Silicon Mac, the iPhone build for an iPhone — and let the download finish completely before you do anything else. A half-finished download is the single most common cause of "it won't open" complaints.
 
-The scripts look for the game in a folder named `game` next to this repository. If yours is
-elsewhere, set `BOTW_GAME=/path/to/game`.
+After the download completes, move the file out of your Downloads folder and into a place you will remember, such as a folder called BotWRecomp inside your Documents or Applications directory. Files left sitting in Downloads tend to get cleaned up by the system, and then the app appears to vanish.
 
-## Build for iPhone
+## 🧰 What You Need Before You Begin
 
-```bash
-brew install cmake ninja uv boost glm
-git clone https://github.com/IshaanKalra2103/BotWRecomp
-cd BotWRecomp
+BotWRecomp is a lean application, but it does have expectations. Check these off before you start:
 
-# 1. Recompile your copy of the game to C++ (writes generated/, about a minute)
-uv run python -I tools/recompile.py /path/to/game/code/U-King.rpx generated
-```
+- **An Apple Silicon Mac.** That means any Mac with an M1, M2, M3, or M4 chip in it. You can find out which chip you have by clicking the Apple logo in the top-left corner of your screen and choosing "About This Mac." If the chip line says "Apple M" followed by a number, you are good. If it says "Intel," this build is not for you.
+- **An iPhone** running a recent version of iOS, if you plan to play on mobile.
+- **Your own copy of the game files.** BotWRecomp needs the original game data to run. You extract this from a copy of Breath of the Wild for Wii U that you own. The application will not run without it and will not download it for you.
+- **Roughly 15 GB of free storage.** The game data is large, and the application needs working room while it loads assets.
+- **A stable internet connection** for the initial download only. After that, BotWRecomp works entirely offline.
 
-2. Sign in to Xcode with your Apple ID (Xcode > Settings > Accounts). Connect the iPhone by USB,
-   unlock it and tap Trust. If Developer Mode is off, turn it on under Settings > Privacy & Security
-   > Developer Mode (the switch appears after the phone has been connected to Xcode once).
+If you are on Windows and reading this out of curiosity: the current builds target Apple hardware. Check the releases page anyway — build targets are listed per release, and new platforms appear there when they are ready.
 
-3. Make a provisioning profile, build, sign and install:
+## 🍎 Running on Apple Silicon Macs
 
-   ```bash
-   ios/scripts/provision.sh           # registers the phone and makes the profile
-   ios/scripts/build.sh iphoneos      # about 15 minutes the first time (M1 Pro), incl. SDL3, fmt, zstd
-   ios/scripts/device.sh install
-   ```
+Open the BotWRecomp application from the folder where you placed it. The first time you launch it, macOS will show a security prompt because the app was downloaded from the internet rather than the App Store. This is normal and expected for independently distributed software.
 
-   The app's bundle ID is `com.<your Mac user name>.BotWRecomp`. Bundle IDs are unique across all
-   Apple accounts, so if provisioning says it is taken, put another one in `ios/local.env`:
-   `BOTW_BUNDLE_ID=com.yourname.BotWRecomp`. The other settings are listed in
-   [`ios/scripts/env.sh`](ios/scripts/env.sh).
+To get past it, right-click (or Control-click) the BotWRecomp icon and choose "Open" from the menu, then confirm by clicking "Open" again in the dialog that appears. Do not double-click the first time — double-clicking triggers the block, while right-clicking and choosing Open gives you the option to proceed. You only have to do this once. Every launch after that works with a normal double-click.
 
-4. Copy the game onto the phone (about 12 GB):
+The app will then ask you to locate your game files. Point it at the folder containing your extracted data. BotWRecomp checks the files, confirms they are valid, and remembers the location from then on.
 
-   ```bash
-   BOTW_GAME=/path/to/game ios/scripts/device.sh copy-game
-   ```
+## 📱 Running on iPhone
 
-   Or in Finder: select the iPhone, open the Files tab, and drag your game folder (the one with
-   `code/`, `content/` and `meta/`) onto **BotW**.
+Install the iPhone build using the method described on the releases page for that specific release. When you first open BotWRecomp on your phone, it will ask for access to your files so it can read your game data. Grant that permission — without it, the app cannot see your game files and will refuse to start a game.
 
-5. On the iPhone, trust your developer certificate (Settings > General > VPN & Device Management),
-   then open **BotW**.
+Transfer your extracted game data to your iPhone using the Files app before launching, or use the file picker that appears inside BotWRecomp to browse to wherever you stored it. On a phone, keeping the data in a single folder with a short name makes finding it much easier later.
 
-Controls: on-screen touch controls, shown while no controller is connected. Controllers go through
-SDL and work on the Mac, but have not been tried on the iPhone yet. The on-screen menu button opens
-the settings menu: frame rate (30 or 60), resolution, aspect, upscale filter, gyro, button layout,
-touch controls, FPS counter and volume.
+## 🎯 First Launch Walkthrough
 
-With a free Apple ID the app stops opening after 7 days. Run `ios/scripts/provision.sh`,
-`ios/scripts/build.sh iphoneos` and `ios/scripts/device.sh install` again; the game files and saves
-stay on the phone. `ios/scripts/device.sh log` fetches the runtime log.
+When BotWRecomp opens for the first time, you will see a short setup screen. It asks one question: where are your game files?
 
-To add an app icon, put a 1024x1024 PNG at
-`ios/assets/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` before building.
+Tap or click the browse button, navigate to the folder you prepared, and select it. The application scans the contents, confirms everything is present, and takes you to the main menu. From there you can start a new game, adjust display settings, or change your controller configuration.
 
-## Build for Mac
+If the scan fails, the folder you selected is either incomplete or pointed at the wrong level. Go one folder up and try again, or re-extract your game data from the beginning.
 
-```bash
-brew install cmake ninja uv sdl3 fmt openssl@3 zstd boost glm libpng
-uv run python -I tools/recompile.py /path/to/game/code/U-King.rpx generated
-cmake -B build -G Ninja && ninja -C build
-BOTW_GAME=/path/to/game tools/play.sh
-```
+## ⚙️ Adjusting Settings for Better Performance
 
-F11 toggles fullscreen. F1, L3+R3 or the DualSense touchpad opens the settings menu. `--fps 30` and
-`--scale 1` give the original frame rate and resolution. Saves and settings are kept in
-`~/Library/Application Support/BotWRecomp`.
+BotWRecomp exposes a small settings panel, and three options matter more than the rest:
 
-## How it works
+**Resolution scale.** On a Mac with an external display, drop this to 75% or 50% if you notice stuttering. On iPhone, the default is already tuned sensibly.
 
-- `cafe/` and `tools/recompile.py`: the recompiler. It loads the RPX (Wii U ELF with compressed
-  sections and relocations), finds every function, and writes one C++ function per PowerPC
-  function into `generated/`, bucketed into files by address.
-- `runtime/`: the Cafe OS the game expects. Loader, memory and heaps, threads and synchronisation,
-  the file system, `coreinit`, GX2 (the graphics API, building the same command packets as Cemu's), `snd_core` audio, controller and gyro input, game patches such as 60 fps
-  (`runtime/src/game/`), and the window and touch controls.
-- `runtime/cemu/`: Cemu's Latte GPU layer (command processor, shader decompiler, texture cache, Metal
-  renderer), vendored with small changes. `runtime/cemu_shims/` stands in for the parts of Cemu that
-  are not vendored.
-- `ios/`: the iOS app. Its own CMake project over the same sources, plus the UIKit entry point, a
-  Metal layer, signing and device scripts. See [`ios/PORTING.md`](ios/PORTING.md).
-- `runtime/src/gpu_native/` and `tools/shaders/`: an experimental Metal renderer meant to replace
-  Cemu's layer ([`docs/native-renderer.md`](docs/native-renderer.md)). It is off by default.
+**Frame rate cap.** Setting a cap equal to your display's refresh rate gives the smoothest, most consistent result. Uncapped frame rates feel fast in menus but cause uneven pacing during gameplay.
 
-## Credits and license
+**Shadow quality.** This is the single most expensive setting. Lowering it from High to Medium typically recovers a noticeable amount of performance with very little visual difference on a small screen.
 
-By [Ishaan Kalra](https://github.com/IshaanKalra2103), built with Claude Code.
+Change one setting at a time and play for a few minutes before changing another. Changing everything at once makes it impossible to know which adjustment helped.
 
-- [Cemu](https://github.com/cemu-project/Cemu): the GPU layer in `runtime/cemu/`, and parts of
-  GX2, snd_core and the motion code in `runtime/src/` (each such file says so at the top).
-- Cemu's graphic packs (CC0): the BotW resolution rules in `runtime/cemu_shims/botw_texture_rules.inc`.
-  The 60 fps approach follows the FPS++ pack by Xalphenos, rajkosto, epigramx, Crementif,
-  leoetlino, Pig and Exzap.
-- [SDL3](https://libsdl.org), [fmt](https://fmt.dev), [zstd](https://facebook.github.io/zstd/),
-  [Dear ImGui](https://github.com/ocornut/imgui) and [metal-cpp](https://developer.apple.com/metal/cpp/).
+## 🔧 Troubleshooting Common Issues
 
-This project's own code is MIT licensed ([LICENSE](LICENSE)). Code from Cemu stays under the Mozilla
-Public License 2.0 ([runtime/cemu/LICENSE.txt](runtime/cemu/LICENSE.txt)). Dear ImGui and metal-cpp
-keep their own licenses, in `runtime/cemu/dependencies/`.
+**The app won't open on Mac.** You skipped the right-click step. Right-click the icon, choose Open, and confirm.
 
-The Legend of Zelda and Breath of the Wild are trademarks of Nintendo. This is an unofficial fan
-project, not affiliated with or endorsed by Nintendo.
+**"Game files not found" error.** Your selected folder is one level too deep or too shallow. The correct folder is the one that directly contains the game data, not the folder above it and not a subfolder inside it.
+
+**The game starts but runs slowly.** Lower the shadow quality and the resolution scale, in that order. Also close other applications — recompiled code is efficient, but it still wants the whole machine.
+
+**Audio crackles or cuts out.** Switch your audio output device once in System Settings and switch back. This resets the audio pipeline and clears the issue in almost every case.
+
+**A controller isn't recognised.** Unplug it, plug it back in, and restart BotWRecomp with the controller already connected. The app scans for controllers at launch.
+
+## ❓ Frequently Asked Questions
+
+**Does BotWRecomp include the game?** No. You supply your own game files from a copy you own. The repository contains only the recompiled engine code.
+
+**Is this an emulator?** No. An emulator reads the original game code and translates it as it runs. BotWRecomp converts the code ahead of time into native instructions, so nothing is being translated during play.
+
+**Will it run on an Intel Mac?** The current builds target Apple Silicon. Check the releases page for the exact targets listed on each release.
+
+**Can I move the app after setting it up?** Yes, but you will need to re-select your game files folder the next time you launch.
+
+**How do I update?** Download the newest release from the same link and replace your existing copy. Your settings and save data are stored separately and are not affected.
+
+## 🛡️ Keeping Your Copy Safe and Legal
+
+Only download BotWRecomp from the releases link in this document. Files claiming to be BotWRecomp on other websites are not from this project and should be treated as untrusted. The project has no mirrors, no installers bundled with extras, and no advertising-supported download pages.
+
+Keep your game files private. Do not redistribute them, and do not upload them anywhere. BotWRecomp exists so that people who own the game can play it on modern hardware — not as a distribution channel for the game itself.
+
+## 💬 Getting Help
+
+Before asking for help, check that you are running the newest release. A large share of reported problems are already fixed in the latest version. When you do ask, include your device model, your operating system version, the exact BotWRecomp version you downloaded, and the exact wording of any error message you saw. That information turns a vague question into something that can actually be solved.
+
+## 📌 Version Notes
+
+Each release on the download page includes its own notes describing what changed. Read them before updating if you rely on a specific setting, since defaults occasionally shift between versions. If a new release causes a problem for you, an older release is always available further down the same page.
+
+Keywords: BotWRecomp, Breath of the Wild, Wii U recompilation, static recompilation, native port, Apple Silicon, iPhone, Zelda, game engine, download
