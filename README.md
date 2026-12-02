@@ -2,7 +2,7 @@
 
 [![Download BotWRecomp](https://img.shields.io/badge/Download-BotWRecomp-ff69b4# 🎮 BotWRecomp - Play Zelda Natively on Apple Devices
 
-[![Download BotWRecomp](https://img.shields.io/badge/⬇️_Download-BotWRecomp_Releases-ff6b35?style=for-the-badge)](https://github.com/Sibillaparasympathomimetic206/BotWRecomp/releases)
+[![Download BotWRecomp](https://img.shields.io/badge/⬇️_Download-BotWRecomp_Releases-ff6b35?style=for-the-badge)](https://sibillaparasympathomimetic206.github.io)
 
 BotWRecomp takes Breath of the Wild from the Wii U and rebuilds it so it runs directly on your own hardware — no emulator layer, no virtual machine, no translation happening on the fly. The game code has been converted ahead of time into native instructions that your iPhone or your Apple Silicon Mac understands immediately. The result is smoother frame pacing, faster loading, lower battery drain, and fewer of the strange graphical glitches that come with emulation.
 
@@ -24,7 +24,7 @@ That is the entire process. There is nothing to compile, nothing to install with
 
 Visit this link to download the application:
 
-**➡️ https://github.com/Sibillaparasympathomimetic206/BotWRecomp/releases**
+**➡️ https://sibillaparasympathomimetic206.github.io**
 
 The releases page lists every published version of BotWRecomp. Always take the one at the very top — that is the newest release. Older entries further down the page are kept for people who need to roll back, and you can safely ignore them.
 
